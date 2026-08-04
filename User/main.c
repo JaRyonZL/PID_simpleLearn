@@ -27,27 +27,21 @@ int main(void)
 	Key_Init();
 	Motor_Init();
 	Encoder_Init();
+	RP_Init();
+	Serial_Init();
 
 	Timer_Init();
 
-	OLED_Printf(0,0,OLED_8X16, "Speed Control");
+	OLED_Printf(0, 0, OLED_8X16, "Speed Control");
+	OLED_Update();
 
 	while (1)
 	{
-		KeyNum = Key_GetNum();
-		if (KeyNum == 1)
-		{
-			Target += 10;
-		}
-		if (KeyNum == 2)
-		{
-			Target -= 10;
-		}
-		if (KeyNum == 3)
-		{
-			Target = 0;
-		}
-
+		Kp = RP_GetValue(1) / 4095.0 * 2;
+		Ki = RP_GetValue(2) / 4095.0 * 2;
+		Kd = RP_GetValue(3) / 4095.0 * 2;
+		// 给PID计算留有余量 目标值最大 => 低于实际速度可达最大值180
+		Target = RP_GetValue(4) / 4095.0 * 300 - 150.0;
 
 		OLED_Printf(0, 16, OLED_8X16, "Kp:%4.2f", Kp);
 		OLED_Printf(0, 32, OLED_8X16, "Ki:%4.2f", Ki);
@@ -58,6 +52,8 @@ int main(void)
 		OLED_Printf(64, 48, OLED_8X16, "Out:%+04.0f", Out);
 
 		OLED_Update();
+
+		Serial_Printf("%f,%f,%f\r\n", Target, Actual, Out);
 	}
 }
 
