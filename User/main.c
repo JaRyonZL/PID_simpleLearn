@@ -8,6 +8,7 @@
 #include "OLED.h"
 #include "LED.h"
 #include "Timer.h"
+#include "Key.h"
 
 /* OLED测试 */
 // int main(void)
@@ -44,30 +45,53 @@
 // 	}
 // }
 
-/* 定时器中断测试 */
+/* 定时器中断和非阻塞式按键测试 */
 uint32_t Num;
+uint32_t i;
+uint8_t KeyNum;
+
 int main(void)
 {
 	OLED_Init();
+	Key_Init();
 	Timer_Init();
 
 	while (1)
 	{
+		KeyNum = Key_GetNum();
+		if (KeyNum == 1)
+		{
+			// 自增1
+			i++;
+		}
+		else if (KeyNum == 2)
+		{
+			// 自减1
+			i--;
+		}
+		else if (KeyNum == 3)
+		{
+			// 自增10
+			i += 10;
+		}
+		else if (KeyNum == 4)
+		{
+			// 自减10
+			i -= 10;
+		}
+
 		OLED_Printf(0, 0, OLED_8X16, "%05d", Num);
+		OLED_Printf(0, 16, OLED_8X16, "%05d", i);
 		OLED_Update();
 	}
 }
-
-
-
-
 
 void TIM1_UP_IRQHandler(void)
 {
 	if (TIM_GetITStatus(TIM1, TIM_IT_Update) == SET)
 	{
 		Num++;
-
+		Key_Tick();
 		TIM_ClearITPendingBit(TIM1, TIM_IT_Update);
 	}
 }
