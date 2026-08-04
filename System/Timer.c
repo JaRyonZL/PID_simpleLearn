@@ -35,12 +35,12 @@ void Timer_Init(void)
 }
 
 /*
-void TIM2_IRQHandler(void)
+void TIM1_UP_IRQHandler(void)
 {
-	if (TIM_GetITStatus(TIM2, TIM_IT_Update) == SET)
+	if (TIM_GetITStatus(TIM1, TIM_IT_Update) == SET)
 	{
 		
-		TIM_ClearITPendingBit(TIM2, TIM_IT_Update);
+		TIM_ClearITPendingBit(TIM1, TIM_IT_Update);
 	}
 }
 */
