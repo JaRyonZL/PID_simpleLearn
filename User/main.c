@@ -15,10 +15,11 @@
 #include "Encoder.h"
 #include "Serial.h"
 
-
 uint8_t KeyNum;
-int16_t PWM;
-int16_t Speed;
+
+float Target, Actual, Out;
+float Kp = 0.2, Ki = 0.2, Kd = 0;
+float Error0, Error1, ErrorInt;
 
 int main(void)
 {
@@ -26,32 +27,36 @@ int main(void)
 	Key_Init();
 	Motor_Init();
 	Encoder_Init();
-	
+
 	Timer_Init();
-	
+
+	OLED_Printf(0,0,OLED_8X16, "Speed Control");
+
 	while (1)
 	{
 		KeyNum = Key_GetNum();
 		if (KeyNum == 1)
 		{
-			PWM += 10;
-			if (PWM > 100) {PWM = 100;}
+			Target += 10;
 		}
 		if (KeyNum == 2)
 		{
-			PWM -= 10;
-			if (PWM < -100) {PWM = -100;}
+			Target -= 10;
 		}
 		if (KeyNum == 3)
 		{
-			PWM = 0;
+			Target = 0;
 		}
-		
-		Motor_SetPWM(PWM);
-		
-		OLED_Printf(0, 0, OLED_8X16, "PWM:%+04d", PWM);
-		OLED_Printf(0, 16, OLED_8X16, "Speed:%+05d", Speed);
-		
+
+
+		OLED_Printf(0, 16, OLED_8X16, "Kp:%4.2f", Kp);
+		OLED_Printf(0, 32, OLED_8X16, "Ki:%4.2f", Ki);
+		OLED_Printf(0, 48, OLED_8X16, "Kd:%4.2f", Kd);
+
+		OLED_Printf(64, 16, OLED_8X16, "Tar:%+04.0f", Target);
+		OLED_Printf(64, 32, OLED_8X16, "Act:%+04.0f", Actual);
+		OLED_Printf(64, 48, OLED_8X16, "Out:%+04.0f", Out);
+
 		OLED_Update();
 	}
 }
@@ -63,15 +68,33 @@ void TIM1_UP_IRQHandler(void)
 	{
 		Key_Tick();
 
-		Count ++;
-		if(Count >= 40)	// 40ms获取一次编码器计数值
+		Count++;
+		if (Count >= 40) // 40ms获取一次编码器计数值
 		{
 			Count = 0;
 
-			Speed = Encoder_Get();
+			/*获取实际值*/
+			Actual = Encoder_Get();
+			/*计算本次误差与上次误差*/
+			Error1 = Error0;
+			Error0 = Target - Actual;
+			/*误差积分（离散称累加）*/
+			ErrorInt += Error0;
+			/*位置式PID计算*/
+			Out = Kp * Error0 + Ki * ErrorInt + Kd * (Error0 - Error1);
+			/*输出限幅*/
+			if (Out >= 100)
+			{
+				Out = 100;
+			}
+			else if (Out <= -100)
+			{
+				Out = -100;
+			}
+			/*设置输出值给被控对象*/
+			Motor_SetPWM(Out);
 		}
-		
+
 		TIM_ClearITPendingBit(TIM1, TIM_IT_Update);
 	}
 }
-
