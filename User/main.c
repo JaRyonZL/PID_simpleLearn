@@ -3,6 +3,11 @@
  * @Date: 2026-08-03 19:20:50
  * @Email: jaryonzl@163.com
  */
+/*
+ * @Author: JaRyon
+ * @Date: 2026-08-03 19:20:50
+ * @Email: jaryonzl@163.com
+ */
 #include "stm32f10x.h" // Device header
 #include "Delay.h"
 #include "OLED.h"
@@ -12,6 +17,7 @@
 #include "RP.h"
 #include "PWM.h"
 #include "Motor.h"
+#include "Encoder.h"
 
 /* OLED测试 */
 // int main(void)
@@ -119,38 +125,69 @@
 
 
 /*电机测试*/
-uint8_t KeyNum;
-int16_t PWM;
+// uint8_t KeyNum;
+// int16_t PWM;
+
+// int main(void)
+// {
+// 	OLED_Init();
+// 	Key_Init();
+// 	Motor_Init();
+	
+// 	Timer_Init();
+	
+// 	while (1)
+// 	{
+// 		KeyNum = Key_GetNum();
+// 		if (KeyNum == 1)
+// 		{
+// 			PWM += 10;
+// 			if (PWM > 100) {PWM = 100;}
+// 		}
+// 		if (KeyNum == 2)
+// 		{
+// 			PWM -= 10;
+// 			if (PWM < -100) {PWM = -100;}
+// 		}
+// 		if (KeyNum == 3)
+// 		{
+// 			PWM = 0;
+// 		}
+		
+// 		Motor_SetPWM(PWM);
+		
+// 		OLED_Printf(0, 0, OLED_8X16, "PWM:%+04d", PWM);
+		
+// 		OLED_Update();
+// 	}
+// }
+
+// void TIM1_UP_IRQHandler(void)
+// {
+// 	if (TIM_GetITStatus(TIM1, TIM_IT_Update) == SET)
+// 	{
+// 		Key_Tick();
+		
+// 		TIM_ClearITPendingBit(TIM1, TIM_IT_Update);
+// 	}
+// }
+
+
+/*编码器测试*/
+int16_t Speed;
+int16_t Location;
 
 int main(void)
 {
 	OLED_Init();
-	Key_Init();
-	Motor_Init();
+	Encoder_Init();
 	
 	Timer_Init();
 	
 	while (1)
 	{
-		KeyNum = Key_GetNum();
-		if (KeyNum == 1)
-		{
-			PWM += 10;
-			if (PWM > 100) {PWM = 100;}
-		}
-		if (KeyNum == 2)
-		{
-			PWM -= 10;
-			if (PWM < -100) {PWM = -100;}
-		}
-		if (KeyNum == 3)
-		{
-			PWM = 0;
-		}
-		
-		Motor_SetPWM(PWM);
-		
-		OLED_Printf(0, 0, OLED_8X16, "PWM:%+04d", PWM);
+		OLED_Printf(0, 0, OLED_8X16, "Speed:%+05d", Speed);
+		OLED_Printf(0, 16, OLED_8X16, "Location:%+05d", Location);
 		
 		OLED_Update();
 	}
@@ -158,12 +195,19 @@ int main(void)
 
 void TIM1_UP_IRQHandler(void)
 {
+	static uint16_t Count;
+	
 	if (TIM_GetITStatus(TIM1, TIM_IT_Update) == SET)
 	{
-		Key_Tick();
+		Count ++;
+		if (Count >= 40)
+		{
+			Count = 0;
+			
+			Speed = Encoder_Get();
+			Location += Speed;
+		}
 		
 		TIM_ClearITPendingBit(TIM1, TIM_IT_Update);
 	}
 }
-
-
