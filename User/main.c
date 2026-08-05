@@ -18,7 +18,7 @@
 uint8_t KeyNum;
 
 float Target, Actual, Out;
-float Kp = 0.2, Ki = 0.2, Kd = 0;
+float Kp, Ki, Kd;
 float Error0, Error1, ErrorInt;
 
 int main(void)
@@ -75,7 +75,14 @@ void TIM1_UP_IRQHandler(void)
 			Error1 = Error0;
 			Error0 = Target - Actual;
 			/*误差积分（离散称累加）*/
-			ErrorInt += Error0;
+			if (Ki != 0)
+			{
+				ErrorInt += Error0;
+			}
+			else
+			{
+				ErrorInt = 0;
+			}
 			/*位置式PID计算*/
 			Out = Kp * Error0 + Ki * ErrorInt + Kd * (Error0 - Error1);
 			/*输出限幅*/
