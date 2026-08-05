@@ -19,7 +19,7 @@ uint8_t KeyNum;
 
 float Target, Actual, Out;
 float Kp, Ki, Kd;
-float Error0, Error1, ErrorInt;
+float Error0, Error1, Error2;
 
 int main(void)
 {
@@ -72,19 +72,12 @@ void TIM1_UP_IRQHandler(void)
 			/*获取实际值*/
 			Actual = Encoder_Get();
 			/*计算本次误差与上次误差*/
+			Error2 = Error1;
 			Error1 = Error0;
 			Error0 = Target - Actual;
-			/*误差积分（离散称累加）*/
-			if (Ki != 0)
-			{
-				ErrorInt += Error0;
-			}
-			else
-			{
-				ErrorInt = 0;
-			}
-			/*位置式PID计算*/
-			Out = Kp * Error0 + Ki * ErrorInt + Kd * (Error0 - Error1);
+
+			/*增量式PID计算*/
+			Out += Kp * (Error0 - Error1) + Ki * Error0 + Kd * (Error0 - 2 * Error1 + Error2);
 			/*输出限幅*/
 			if (Out >= 100)
 			{
