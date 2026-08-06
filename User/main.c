@@ -53,7 +53,7 @@ int main(void)
 
 		OLED_Update();
 
-		Serial_Printf("%f,%f,%f\r\n", Target, Actual, Out);
+		Serial_Printf("%f,%f,%f,%f\r\n", Target, Actual, Out, ErrorInt);
 	}
 }
 
@@ -76,15 +76,9 @@ void TIM1_UP_IRQHandler(void)
 			Error0 = Target - Actual;
 
 			/*误差积分*/
-			/*积分分离*/
-			if(fabs(Error0) <= 20)
-			{
-				ErrorInt += Error0;
-			}
-			else
-			{
-				ErrorInt = 0;
-			}
+			/*非线性变速积分*/
+			float C = 1.0 / (1.1 * fabs(Error0) + 1);
+			ErrorInt += C * Error0;
 
 			/*位置式PID计算*/
 			Out = Kp * Error0 + Ki * ErrorInt + Kd * (Error0 - Error1);
