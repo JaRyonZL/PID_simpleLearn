@@ -77,7 +77,7 @@ void TIM1_UP_IRQHandler(void)
 
 			/*误差积分*/
 			/*非线性变速积分*/
-			float C = 1.0 / (1.1 * fabs(Error0) + 1);
+			float C = 1.0 / (0.5 * fabs(Error0) + 1);
 			ErrorInt += C * Error0;
 
 			/*位置式PID计算*/
