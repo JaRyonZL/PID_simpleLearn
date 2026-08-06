@@ -14,6 +14,7 @@
 #include "Motor.h"
 #include "Encoder.h"
 #include "Serial.h"
+#include <math.h>
 
 uint8_t KeyNum;
 
@@ -32,7 +33,7 @@ int main(void)
 
 	Timer_Init();
 
-	OLED_Printf(0, 0, OLED_8X16, "Speed Control");
+	OLED_Printf(0, 0, OLED_8X16, "Location Control");
 	OLED_Update();
 
 	while (1)
@@ -40,7 +41,7 @@ int main(void)
 		Kp = RP_GetValue(1) / 4095.0 * 2;
 		Ki = RP_GetValue(2) / 4095.0 * 2;
 		Kd = RP_GetValue(3) / 4095.0 * 2;
-		Target = RP_GetValue(4) / 4095.0 * 300 - 150.0;
+		Target = RP_GetValue(4) / 4095.0 * 816 - 408.0;
 
 		OLED_Printf(0, 16, OLED_8X16, "Kp:%4.2f", Kp);
 		OLED_Printf(0, 32, OLED_8X16, "Ki:%4.2f", Ki);
@@ -52,7 +53,7 @@ int main(void)
 
 		OLED_Update();
 
-		Serial_Printf("%f,%f,%f,%f\r\n", Target, Actual, Out, ErrorInt);
+		Serial_Printf("%f,%f,%f\r\n", Target, Actual, Out);
 	}
 }
 
@@ -69,22 +70,20 @@ void TIM1_UP_IRQHandler(void)
 			Count = 0;
 
 			/*获取实际值*/
-			Actual = Encoder_Get();
+			Actual += Encoder_Get();
 			/*计算本次误差与上次误差*/
 			Error1 = Error0;
 			Error0 = Target - Actual;
 
 			/*误差积分*/
-			ErrorInt += Error0;
-			
-			/*积分限幅*/
-			if(ErrorInt >= 300)
+			/*积分分离*/
+			if(fabs(Error0) <= 20)
 			{
-				ErrorInt = 300;
+				ErrorInt += Error0;
 			}
-			if(ErrorInt <= -300)
+			else
 			{
-				ErrorInt = -300;
+				ErrorInt = 0;
 			}
 
 			/*位置式PID计算*/
