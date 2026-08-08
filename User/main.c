@@ -21,6 +21,7 @@ uint8_t KeyNum;
 float Target, Actual, Out;
 float Kp, Ki, Kd;
 float Error0, Error1, ErrorInt;
+float DifOut, Actual1;
 
 int main(void)
 {
@@ -53,7 +54,7 @@ int main(void)
 
 		OLED_Update();
 
-		Serial_Printf("%f,%f,%f,%f\r\n", Target, Actual, Out, ErrorInt);
+		Serial_Printf("%f,%f,%f,%f\r\n", Target, Actual, Out, DifOut);
 	}
 }
 
@@ -70,18 +71,27 @@ void TIM1_UP_IRQHandler(void)
 			Count = 0;
 
 			/*获取实际值*/
+			Actual1 = Actual;
 			Actual += Encoder_Get();
 			/*计算本次误差与上次误差*/
 			Error1 = Error0;
 			Error0 = Target - Actual;
 
 			/*误差积分*/
-			/*非线性变速积分*/
-			float C = 1.0 / (0.5 * fabs(Error0) + 1);
-			ErrorInt += C * Error0;
+			if(Ki != 0)
+			{
+				ErrorInt += Error0;
+			}
+			else
+			{
+				ErrorInt = 0;
+			}
+
+			/* 微分先行 使用实际值作为微分 */
+			DifOut = -Kd * (Actual - Actual1);
 
 			/*位置式PID计算*/
-			Out = Kp * Error0 + Ki * ErrorInt + Kd * (Error0 - Error1);
+			Out = Kp * Error0 + Ki * ErrorInt + DifOut;
 			/*输出限幅*/
 			if (Out >= 100)
 			{
