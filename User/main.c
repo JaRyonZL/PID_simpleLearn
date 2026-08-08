@@ -33,41 +33,27 @@ int main(void)
 
 	Timer_Init();
 
-	// OLED_Printf(0, 0, OLED_8X16, "Location Control");
-	// OLED_Update();
+	OLED_Printf(0, 0, OLED_8X16, "Location Control");
+	OLED_Update();
 
 	while (1)
 	{
-		KeyNum = Key_GetNum();
-		if (KeyNum == 1)
-		{
-			Out += 1;
-		}
-		else if(KeyNum == 2)
-		{
-			Out-=1;
-		}
-		Motor_SetPWM(Out);
-		
-		OLED_Printf(0, 0, OLED_8X16, "Out:%+04.0f", Out);
+		Kp = RP_GetValue(1) / 4095.0 * 2;
+		Ki = RP_GetValue(2) / 4095.0 * 2;
+		Kd = RP_GetValue(3) / 4095.0 * 2;
+		Target = RP_GetValue(4) / 4095.0 * 816 - 408.0;
+
+		OLED_Printf(0, 16, OLED_8X16, "Kp:%4.2f", Kp);
+		OLED_Printf(0, 32, OLED_8X16, "Ki:%4.2f", Ki);
+		OLED_Printf(0, 48, OLED_8X16, "Kd:%4.2f", Kd);
+
+		OLED_Printf(64, 16, OLED_8X16, "Tar:%+04.0f", Target);
+		OLED_Printf(64, 32, OLED_8X16, "Act:%+04.0f", Actual);
+		OLED_Printf(64, 48, OLED_8X16, "Out:%+04.0f", Out);
+
 		OLED_Update();
 
-		// Kp = RP_GetValue(1) / 4095.0 * 2;
-		// Ki = RP_GetValue(2) / 4095.0 * 2;
-		// Kd = RP_GetValue(3) / 4095.0 * 2;
-		// Target = RP_GetValue(4) / 4095.0 * 816 - 408.0;
-
-		// OLED_Printf(0, 16, OLED_8X16, "Kp:%4.2f", Kp);
-		// OLED_Printf(0, 32, OLED_8X16, "Ki:%4.2f", Ki);
-		// OLED_Printf(0, 48, OLED_8X16, "Kd:%4.2f", Kd);
-
-		// OLED_Printf(64, 16, OLED_8X16, "Tar:%+04.0f", Target);
-		// OLED_Printf(64, 32, OLED_8X16, "Act:%+04.0f", Actual);
-		// OLED_Printf(64, 48, OLED_8X16, "Out:%+04.0f", Out);
-
-		// OLED_Update();
-
-		// Serial_Printf("%f,%f,%f\r\n", Target, Actual, Out);
+		Serial_Printf("%f,%f,%f\r\n", Target, Actual, Out);
 	}
 }
 
@@ -83,35 +69,46 @@ void TIM1_UP_IRQHandler(void)
 		{
 			Count = 0;
 
-			// /*获取实际值*/
-			// Actual += Encoder_Get();
-			// /*计算本次误差与上次误差*/
-			// Error1 = Error0;
-			// Error0 = Target - Actual;
+			/*获取实际值*/
+			Actual += Encoder_Get();
+			/*计算本次误差与上次误差*/
+			Error1 = Error0;
+			Error0 = Target - Actual;
 
-			// /*误差积分*/
-			// if(Ki != 0)
-			// {
-			// 	ErrorInt += Error0;
-			// }
-			// else
-			// {
-			// 	ErrorInt = 0;
-			// }
+			/*误差积分*/
+			if (Ki != 0)
+			{
+				ErrorInt += Error0;
+			}
+			else
+			{
+				ErrorInt = 0;
+			}
 
-			// /*位置式PID计算*/
-			// Out = Kp * Error0 + Ki * ErrorInt + Kd * (Error0 - Error1);
-			// /*输出限幅*/
-			// if (Out >= 100)
-			// {
-			// 	Out = 100;
-			// }
-			// else if (Out <= -100)
-			// {
-			// 	Out = -100;
-			// }
-			// /*设置输出值给被控对象*/
-			// Motor_SetPWM(Out);
+			/*位置式PID计算*/
+			Out = Kp * Error0 + Ki * ErrorInt + Kd * (Error0 - Error1);
+
+			/*输出偏移 +6 -5 */
+			if (Out > 0)
+			{
+				Out += 6;
+			}
+			else if (Out < 0)
+			{
+				Out -= 5;
+			}
+
+			/*输出限幅*/
+			if (Out >= 100)
+			{
+				Out = 100;
+			}
+			else if (Out <= -100)
+			{
+				Out = -100;
+			}
+			/*设置输出值给被控对象*/
+			Motor_SetPWM(Out);
 		}
 
 		TIM_ClearITPendingBit(TIM1, TIM_IT_Update);
