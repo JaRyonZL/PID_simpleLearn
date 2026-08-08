@@ -75,27 +75,36 @@ void TIM1_UP_IRQHandler(void)
 			Error1 = Error0;
 			Error0 = Target - Actual;
 
-			/*误差积分*/
-			if (Ki != 0)
+			/*输入死区 5 */
+			if (fabs(Error0) <= 5)
 			{
-				ErrorInt += Error0;
+				Out = 0;
+				ErrorInt = 0;
 			}
 			else
 			{
-				ErrorInt = 0;
-			}
+				/*误差积分*/
+				if (Ki != 0)
+				{
+					ErrorInt += Error0;
+				}
+				else
+				{
+					ErrorInt = 0;
+				}
 
-			/*位置式PID计算*/
-			Out = Kp * Error0 + Ki * ErrorInt + Kd * (Error0 - Error1);
+				/*位置式PID计算*/
+				Out = Kp * Error0 + Ki * ErrorInt + Kd * (Error0 - Error1);
 
-			/*输出偏移 +6 -5 */
-			if (Out > 0)
-			{
-				Out += 6;
-			}
-			else if (Out < 0)
-			{
-				Out -= 5;
+				/*输出偏移 +6 -5 */
+				if (Out > 0)
+				{
+					Out += 6;
+				}
+				else if (Out < 0)
+				{
+					Out -= 5;
+				}
 			}
 
 			/*输出限幅*/
