@@ -18,7 +18,7 @@
 #include "PID.h"
 #include "AD.h"
 
-#define CENTER_ANGLE 2048 // 摆杆中心角度值
+#define CENTER_ANGLE 2072 // 摆杆中心角度值
 #define CENTER_RANGE 500  // 摆杆偏离中心范围
 
 uint8_t KeyNum;
