@@ -33,9 +33,9 @@ PID_t Inner = {
 
 // 外环定位置
 PID_t Outer = {
-	.Kp = 0,
+	.Kp = 0.3,
 	.Ki = 0,
-	.Kd = 0,
+	.Kd = 0.25,
 
 	.OutMax = 150,
 	.OutMin = -150,
@@ -75,9 +75,9 @@ int main(void)
 		// Serial_Printf("%f,%f,%f\r\n", Inner.Target, Inner.Actual, Inner.Out);
 
 
-		Outer.Kp = RP_GetValue(1) / 4095.0 * 2;
-		Outer.Ki = RP_GetValue(2) / 4095.0 * 2;
-		Outer.Kd = RP_GetValue(3) / 4095.0 * 2;
+		// Outer.Kp = RP_GetValue(1) / 4095.0 * 2;
+		// Outer.Ki = RP_GetValue(2) / 4095.0 * 2;
+		// Outer.Kd = RP_GetValue(3) / 4095.0 * 2;
 		Outer.Target = RP_GetValue(4) / 4095.0 * 816 - 408.0;
 
 		OLED_Printf(0, 16, OLED_8X16, "Kp:%4.2f", Outer.Kp);
