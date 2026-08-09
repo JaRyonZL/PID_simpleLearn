@@ -18,10 +18,18 @@
 #include "PID.h"
 #include "AD.h"
 
+#define CENTER_ANGLE 2048 // 摆杆中心角度值
+#define CENTER_RANGE 500  // 摆杆偏离中心范围
+
+uint8_t KeyNum;
+
+uint8_t RunState;
+uint16_t Angle;
 
 int main(void)
 {
 	OLED_Init();
+	LED_Init();
 	Key_Init();
 	Motor_Init();
 	Encoder_Init();
@@ -31,11 +39,24 @@ int main(void)
 
 	Timer_Init();
 
-
-
 	while (1)
 	{
-		OLED_Printf(0,0,OLED_8X16, "AD:%04d", AD_GetValue());
+		KeyNum = Key_GetNum();
+		if (KeyNum == 1) //  控制倒立摆启停
+		{
+			RunState = !RunState;
+		}
+
+		if(RunState)
+		{
+			LED_ON();
+		}
+		else
+		{
+			LED_OFF();
+		}
+
+		OLED_Printf(0, 0, OLED_8X16, "Angle:%04d", Angle);
 		OLED_Update();
 	}
 }
@@ -47,7 +68,21 @@ void TIM1_UP_IRQHandler(void)
 	{
 		Key_Tick();
 
+		Angle = AD_GetValue();
+		if (!(Angle > CENTER_ANGLE - CENTER_RANGE && Angle < CENTER_ANGLE + CENTER_RANGE))
+		{
+			RunState = 0;
+		}
 
+		if (RunState)
+		{
+
+			// TODO
+		}
+		else
+		{
+			Motor_SetPWM(0);
+		}
 
 		TIM_ClearITPendingBit(TIM1, TIM_IT_Update);
 	}
