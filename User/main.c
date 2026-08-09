@@ -26,6 +26,18 @@ uint8_t KeyNum;
 uint8_t RunState;
 uint16_t Angle;
 
+// 角度环
+PID_t AnglePID = {
+	.Target = CENTER_ANGLE,
+
+	.Kp = 0.3,
+	.Ki = 0.01,
+	.Kd = 0.3,
+
+	.OutMax = 100,
+	.OutMin = -100,
+};
+
 int main(void)
 {
 	OLED_Init();
@@ -47,7 +59,7 @@ int main(void)
 			RunState = !RunState;
 		}
 
-		if(RunState)
+		if (RunState)
 		{
 			LED_ON();
 		}
@@ -56,13 +68,27 @@ int main(void)
 			LED_OFF();
 		}
 
-		OLED_Printf(0, 0, OLED_8X16, "Angle:%04d", Angle);
+		// AnglePID.Kp = RP_GetValue(1) / 4095.0 * 1;
+		// AnglePID.Ki = RP_GetValue(2) / 4095.0 * 1;
+		// AnglePID.Kd = RP_GetValue(3) / 4095.0 * 1;
+
+		OLED_Printf(0, 0, OLED_6X8, "Angle");
+		OLED_Printf(0, 12, OLED_6X8, "Kp:%05.3f", AnglePID.Kp);
+		OLED_Printf(0, 20, OLED_6X8, "Ki:%05.3f", AnglePID.Ki);
+		OLED_Printf(0, 28, OLED_6X8, "Kd:%05.3f", AnglePID.Kd);
+		OLED_Printf(0, 40, OLED_6X8, "Tar:%04.0f", AnglePID.Target);
+		OLED_Printf(0, 48, OLED_6X8, "Act:%04d", Angle);
+		OLED_Printf(0, 56, OLED_6X8, "Out:%04.0f", AnglePID.Out);
+
 		OLED_Update();
+
+		Serial_Printf("%f,%d,%f\r\n", AnglePID.Target, Angle, AnglePID.Out);
 	}
 }
 
 void TIM1_UP_IRQHandler(void)
 {
+	static uint16_t Count1 = 0;
 
 	if (TIM_GetITStatus(TIM1, TIM_IT_Update) == SET)
 	{
@@ -76,8 +102,16 @@ void TIM1_UP_IRQHandler(void)
 
 		if (RunState)
 		{
-
 			// TODO
+			Count1++;
+			if (Count1 >= 5)
+			{
+				Count1 = 0;
+
+				AnglePID.Actual = Angle;
+				PID_Update(&AnglePID);
+				Motor_SetPWM(AnglePID.Out);
+			}
 		}
 		else
 		{
