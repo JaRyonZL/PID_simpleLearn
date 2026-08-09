@@ -3,8 +3,8 @@
  * @Date: 2026-08-03 19:20:50
  * @Email: jaryonzl@163.com
  */
-#include "stm32f10x.h"                  // Device header
 #include "Delay.h"
+#include "Key.h"
 
 uint8_t Key_Num;
 
