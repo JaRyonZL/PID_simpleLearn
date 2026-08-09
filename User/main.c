@@ -72,6 +72,22 @@ int main(void)
 		{
 			RunState = !RunState;
 		}
+		if (KeyNum == 2) // 正转一周
+		{
+			LocationPID.Target += 408;
+			if (LocationPID.Target >= 4080)
+			{
+				LocationPID.Target = 4080;
+			}
+		}
+		if (KeyNum == 3) // 反转一周
+		{
+			LocationPID.Target -= 408;
+			if (LocationPID.Target <= -4080)
+			{
+				LocationPID.Target = -4080;
+			}
+		}
 
 		if (RunState)
 		{
