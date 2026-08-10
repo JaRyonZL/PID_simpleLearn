@@ -23,5 +23,6 @@ typedef struct{
 }PID_t;
 
 void PID_Update(PID_t *pid);
+void PID_Init(PID_t *pid);
 
 #endif // __PID_H

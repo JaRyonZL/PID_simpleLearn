@@ -5,6 +5,21 @@
  */
 #include "PID.h"
 
+
+/**
+ * @description: PID初始化 清空误差数据和输出值
+ * @param {PID_t} *pid
+ * @return {*}
+ */
+void PID_Init(PID_t *pid)
+{
+    pid->Error0 = 0;
+    pid->Error1 = 0;
+    pid->ErrorInt = 0;
+    pid->Out = 0;
+}
+
+
 /**
  * @description: 标准PID计算更新
  * @param {PID_t} *pid  传入的PID参数
