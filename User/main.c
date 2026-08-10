@@ -195,6 +195,12 @@ void TIM1_UP_IRQHandler(void)
 					&& Angle1 > CENTER_ANGLE - CENTER_RANGE 
 					&& Angle1 < CENTER_ANGLE + CENTER_RANGE)
 				{
+					// 清空误差积分、输出值等 避免影响启摆
+					PID_Init(&AnglePID);
+					PID_Init(&LocationPID);
+					// 重置位置为0
+					Location = 0;
+					
 					RunState = 4;
 				}
 			}
